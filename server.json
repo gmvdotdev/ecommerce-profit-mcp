@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "dev.gmv/ecommerce-profit-mcp",
+  "title": "GMV E-Commerce Profit & Growth MCP (Offline)",
+  "description": "Offline integer-cent MCP: unit economics, 2026 FBA fees, ROAS/CPA, ad CSV, bundles & cohort RFM.",
+  "version": "1.0.0",
+  "websiteUrl": "https://gmv.dev/tools/gmv-ecommerce-profit-mcp",
+  "repository": {
+    "url": "https://github.com/gmvdotdev/ecommerce-profit-mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://gmv.dev/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/gmvdotdev/ecommerce-profit-mcp:1.0.0",
+      "runtimeHint": "docker",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

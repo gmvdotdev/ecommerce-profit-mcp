@@ -1,0 +1,229 @@
+{
+  "suite": "gmv-ecommerce-profit-mcp-v1",
+  "description": "De-identified DTC merchant evaluation cases covering all 6 tools (happy paths + strict invalid-input isError checks).",
+  "cases": [
+    {
+      "id": "unit-economics-shopify-serum",
+      "tool": "calculate_unit_economics",
+      "title": "Shopify DTC Botanical Serum P&L & Monthly Break-Even",
+      "description": "Realistic Shopify DTC single-bottle skincare order with 10% welcome code, 6% return rate, $14 CAC, and $12,000 monthly fixed overhead.",
+      "arguments": {
+        "platform": "shopify",
+        "retailPriceUsd": 58.0,
+        "unitsPerOrder": 1,
+        "discountPct": 10,
+        "customerShippingPaidUsd": 5.95,
+        "cogsPerUnitUsd": 9.4,
+        "shippingFulfillmentPerOrderUsd": 6.15,
+        "packagingPerOrderUsd": 1.35,
+        "returnRatePct": 6,
+        "returnProcessingCostPerReturnUsd": 5.5,
+        "returnSalvageRatePct": 50,
+        "adSpendPerOrderUsd": 14.0,
+        "monthlyFixedCostsUsd": 12000
+      },
+      "assertions": [
+        { "path": "platform", "equals": "shopify" },
+        { "path": "orderPnl.grossMerchandiseCents", "equals": 5800 },
+        { "path": "orderPnl.totalDiscountCents", "equals": 580 },
+        { "path": "orderPnl.netProductRevenueCents", "equals": 5220 },
+        { "path": "orderPnl.grossCollectedRevenueCents", "equals": 5815 },
+        { "path": "orderPnl.refundAllowanceCents", "equals": 349 },
+        { "path": "orderPnl.netRecognizedRevenueCents", "equals": 5466 },
+        { "path": "orderPnl.paymentProcessingFeeCents", "equals": 199 },
+        { "path": "orderPnl.contributionBeforeAdsCents", "gt": 3000 },
+        { "path": "orderPnl.netContributionCents", "gt": 1500 },
+        { "path": "margins.grossMarginPct", "gt": 80 },
+        { "path": "breakEvenMonthly.achievable", "equals": true },
+        { "path": "breakEvenMonthly.breakEvenOrders", "gt": 500 },
+        { "textContains": "Unit Economics" }
+      ]
+    },
+    {
+      "id": "amazon-fba-2026-large-standard-peak",
+      "tool": "estimate_amazon_fba_fees",
+      "title": "Amazon US 2026 Peak Q4 FBA Estimate (Large Standard Insulated Tumbler)",
+      "description": "Insulated travel tumbler sold at $34.95 in Home & Kitchen during Oct-Dec peak storage & fulfillment, where dimensional weight exceeds unit weight.",
+      "arguments": {
+        "sellingPriceUsd": 34.95,
+        "lengthIn": 10.5,
+        "widthIn": 4.2,
+        "heightIn": 4.2,
+        "unitWeightLb": 0.95,
+        "category": "home_kitchen",
+        "season": "peak",
+        "monthsInStorage": 1.5,
+        "cogsUsd": 7.8,
+        "inboundShippingUsd": 1.15,
+        "adSpendPerUnitUsd": 4.5
+      },
+      "assertions": [
+        { "path": "feeScheduleYear", "equals": 2026 },
+        { "path": "season", "equals": "peak" },
+        { "path": "classification.sizeTier", "equals": "large_standard" },
+        { "path": "classification.billableWeightSource", "equals": "dimensional_weight" },
+        { "path": "classification.dimensionalWeightLb", "gt": 1.3 },
+        { "path": "fees.referralFeeCents", "equals": 524 },
+        { "path": "fees.fulfillmentFeeCents", "equals": 568 },
+        { "path": "fees.monthlyStorageFeeCents", "gt": 20 },
+        { "path": "payoutAndMargin.netSellerPayoutCents", "gt": 2300 },
+        { "path": "payoutAndMargin.netProfitCents", "gt": 900 },
+        { "textContains": "Amazon US FBA Estimate" }
+      ]
+    },
+    {
+      "id": "breakeven-roas-cpa-dtc-supplement",
+      "tool": "compute_breakeven_roas_cpa",
+      "title": "DTC Supplement Break-Even ROAS, Target 20% Net Margin & LTV:CAC Payback",
+      "description": "68 USD AOV DTC replenishment brand with 2.6 lifetime orders, 40-day reorder cycle, 20% target net margin, and $42,000 monthly store revenue on $10,500 ad spend.",
+      "arguments": {
+        "aovUsd": 68.0,
+        "cogsPerOrderUsd": 12.5,
+        "shippingFulfillmentUsd": 5.8,
+        "packagingUsd": 1.2,
+        "platformFeePct": 2.9,
+        "paymentFixedFeeUsd": 0.3,
+        "returnRatePct": 4,
+        "targetNetMarginPct": 20,
+        "organicRevenueSharePct": 35,
+        "currentAdSpendUsd": 10500,
+        "currentTotalStoreRevenueUsd": 42000,
+        "ltvOrders": 2.6,
+        "repeatOrderIntervalDays": 40,
+        "cacUsd": 38.0
+      },
+      "assertions": [
+        { "path": "unitEconomics.netRevenuePerOrderCents", "equals": 6528 },
+        { "path": "unitEconomics.contributionProfitPerOrderCents", "equals": 4351 },
+        { "path": "breakeven.maxAllowableCpaCents", "equals": 4351 },
+        { "path": "breakeven.breakEvenRoas", "equals": 1.5 },
+        { "path": "targetProfit.achievable", "equals": true },
+        { "path": "targetProfit.targetProfitRoas", "equals": 2.14 },
+        { "path": "mer.actual.actualMer", "equals": 4 },
+        { "path": "mer.actual.contributionAdjustedMer", "gt": 2.5 },
+        { "path": "ltvCacPayback.paybackOrdersWhole", "equals": 1 },
+        { "path": "ltvCacPayback.ltvContributionToCacRatio", "gt": 2.9 },
+        { "textContains": "Break-Even ROAS" }
+      ]
+    },
+    {
+      "id": "audit-ad-campaign-csv-multichannel",
+      "tool": "audit_ad_campaign_csv",
+      "title": "Multi-Channel Meta/Google/TikTok Paid Acquisition CSV Audit",
+      "description": "De-identified 6-row multi-platform campaign export testing wasted spend kill action, creative fatigue fix action, unprofitable ROAS flag, and high-ROAS scale winner.",
+      "arguments": {
+        "csvText": "platform,campaign,ad_set,ad_name,spend,conversion_value,impressions,clicks,purchases,frequency\nMeta,Q4 Prospecting Broad,Lookalike 1%,UGC Hook A,$1240.50,$4341.75,85000,1785,62,2.1\nMeta,Q4 Retargeting 30d,Site Visitors,Static Carousel B,$480.00,$912.00,44000,308,14,4.8\nTikTok,Spark Ads Launch,Broad US Female,Creator Clip 07,$315.25,$0.00,62000,434,0,1.9\nGoogle,Brand Search Exact,Core Brand,RSA Headline 1,$420.00,$2688.00,18500,1295,41,1.3\nGoogle,PMax Generic Catchall,All Products,Feed Asset Group,$610.00,$915.00,92000,1104,13,2.4\nTikTok,Creator Whitelist,Skincare Interest,Before After 02,$260.00,$884.00,51000,969,15,2.2",
+        "breakEvenRoas": 2.0,
+        "targetRoas": 3.0,
+        "fatigueFrequencyThreshold": 3.5,
+        "fatigueCtrPctThreshold": 1.0,
+        "minSpendForActionUsd": 50
+      },
+      "assertions": [
+        { "path": "meta.rowsProcessed", "equals": 6 },
+        { "path": "summary.totalSpendCents", "equals": 332575 },
+        { "path": "summary.totalRevenueCents", "equals": 974075 },
+        { "path": "summary.totalConversions", "equals": 145 },
+        { "path": "summary.blendedRoas", "equals": 2.93 },
+        { "path": "summary.wastedSpendCents", "equals": 31525 },
+        { "path": "diagnostics.wastedEntityCount", "equals": 1 },
+        { "path": "diagnostics.fatiguedEntityCount", "equals": 1 },
+        { "path": "diagnostics.actionCounts.kill", "gte": 1 },
+        { "path": "diagnostics.actionCounts.fix", "gte": 1 },
+        { "path": "diagnostics.actionCounts.scale", "equals": 3 },
+        { "path": "actions[0].action", "equals": "kill" },
+        { "textContains": "Ad Campaign Audit" }
+      ]
+    },
+    {
+      "id": "simulate-bundle-discount-dtc-offers",
+      "tool": "simulate_bundle_discount_margin",
+      "title": "DTC Hero SKU Promo Matrix (Tiered Volume, Bundle, BOGO, Free Shipping Threshold)",
+      "description": "Compares $48 baseline serum order against Buy 2 Save 15%, 3-Pack Routine Bundle ($119), BOGO 50% Off, and Free Shipping over $75.",
+      "arguments": {
+        "unitPriceUsd": 48.0,
+        "unitCogsUsd": 9.5,
+        "baseShippingCostUsd": 5.85,
+        "incrementalShippingPerExtraUnitUsd": 0.95,
+        "packagingCostUsd": 1.25,
+        "customerShippingPaidUsd": 5.95,
+        "platformFeePct": 2.9,
+        "paymentFixedFeeUsd": 0.3,
+        "adSpendPerOrderUsd": 15.0,
+        "baselineConversionRatePct": 2.8,
+        "offers": [
+          { "name": "Buy 2 Save 15%", "type": "tiered_volume", "quantity": 2, "discountPct": 15, "freeShipping": true },
+          { "name": "3-Bottle Routine Bundle", "type": "bundle", "quantity": 3, "bundlePriceUsd": 119.0, "freeShipping": true, "extraPackagingUsd": 1.1 },
+          { "name": "Buy 1 Get 1 Free", "type": "bogo", "buyQuantity": 1, "getQuantity": 1, "getDiscountPct": 100, "freeShipping": false },
+          { "name": "Free Shipping Over $75", "type": "free_shipping_threshold", "freeShippingThresholdUsd": 75.0 }
+        ]
+      },
+      "assertions": [
+        { "path": "baseline.contributionProfitCents", "equals": 2049 },
+        { "path": "offers", "length": 4 },
+        { "path": "offers[1].name", "equals": "3-Bottle Routine Bundle" },
+        { "path": "offers[1].incrementalProfitPerOrderCents", "gt": 4000 },
+        { "path": "offers[1].verdict", "equals": "accretive" },
+        { "path": "offers[2].name", "equals": "Buy 1 Get 1 Free" },
+        { "path": "offers[2].incrementalProfitPerOrderCents", "lt": 0 },
+        { "path": "offers[2].requiredCvrLiftPct", "gt": 90 },
+        { "path": "offers[3].freeShippingApplied", "equals": true },
+        { "path": "offers[3].units", "equals": 2 },
+        { "path": "bestOffer.name", "equals": "3-Bottle Routine Bundle" },
+        { "textContains": "Bundle & Discount Simulation" }
+      ]
+    },
+    {
+      "id": "analyze-cohort-rfm-dtc-orders",
+      "tool": "analyze_cohort_rfm_csv",
+      "title": "De-Identified 12-Customer DTC Order Log RFM Cohort Analysis",
+      "description": "Deterministic Hazen quintile RFM segmentation across 12 customers (with repeat VIPs, high-value churned Cannot Lose Them accounts, recent first-time buyers, and 1 cancelled order excluded).",
+      "arguments": {
+        "asOfDate": "2026-12-01",
+        "csvText": "order_id,customer_id,order_date,order_amount,status\nORD-1001,cust_01,2026-11-28,$185.00,paid\nORD-1002,cust_01,2026-10-14,$162.50,paid\nORD-1003,cust_01,2026-08-22,$148.00,paid\nORD-1004,cust_01,2026-06-10,$139.00,paid\nORD-1005,cust_02,2026-11-25,$140.00,paid\nORD-1006,cust_02,2026-09-30,$135.00,paid\nORD-1007,cust_02,2026-07-15,$120.00,paid\nORD-1008,cust_03,2026-04-02,$240.00,paid\nORD-1009,cust_03,2026-02-18,$210.00,paid\nORD-1010,cust_03,2025-12-20,$195.00,paid\nORD-1011,cust_03,2025-10-05,$175.00,paid\nORD-1012,cust_04,2026-11-29,$49.95,paid\nORD-1013,cust_05,2026-11-12,$84.00,paid\nORD-1014,cust_05,2026-10-01,$79.00,paid\nORD-1015,cust_06,2026-09-18,$95.00,paid\nORD-1016,cust_06,2026-07-04,$88.50,paid\nORD-1017,cust_07,2026-06-15,$110.00,paid\nORD-1018,cust_07,2026-04-11,$105.00,paid\nORD-1019,cust_08,2026-03-01,$42.00,paid\nORD-1020,cust_09,2026-10-20,$58.00,paid\nORD-1021,cust_10,2026-08-05,$64.00,paid\nORD-1022,cust_11,2026-05-12,$52.00,paid\nORD-1023,cust_12,2026-01-14,$38.00,paid\nORD-1024,cust_12,2026-11-20,$999.00,cancelled",
+        "maxWinBackCustomers": 10
+      },
+      "assertions": [
+        { "path": "meta.asOfDate", "equals": "2026-12-01" },
+        { "path": "meta.segmentCount", "equals": 11 },
+        { "path": "summary.uniqueCustomers", "equals": 12 },
+        { "path": "summary.totalOrdersProcessed", "equals": 23 },
+        { "path": "summary.excludedOrdersCount", "equals": 1 },
+        { "path": "summary.totalRevenueCents", "equals": 271495 },
+        { "path": "segments", "length": 11 },
+        { "path": "priorityWinBackCustomers", "minLength": 1 },
+        { "path": "priorityWinBackCustomers[0].customerId", "equals": "cust_03" },
+        { "path": "priorityWinBackCustomers[0].segment", "equals": "Cannot Lose Them" },
+        { "textContains": "Cohort RFM Analysis" }
+      ]
+    },
+    {
+      "id": "invalid-input-unit-economics-zero-price",
+      "tool": "calculate_unit_economics",
+      "title": "Invalid Input: Non-positive retailPriceUsd returns clean isError: true",
+      "expectError": true,
+      "arguments": {
+        "platform": "shopify",
+        "retailPriceUsd": 0,
+        "cogsPerUnitUsd": 10
+      },
+      "assertions": [
+        { "path": "error.code", "equals": "INVALID_PRICE" },
+        { "textContains": "INVALID_PRICE" }
+      ]
+    },
+    {
+      "id": "invalid-input-ad-csv-missing-spend",
+      "tool": "audit_ad_campaign_csv",
+      "title": "Invalid Input: CSV missing spend column returns clean isError: true",
+      "expectError": true,
+      "arguments": {
+        "csvText": "campaign,impressions,clicks\nBrand Search,10000,450"
+      },
+      "assertions": [
+        { "path": "error.code", "equals": "MISSING_REQUIRED_COLUMN" },
+        { "textContains": "MISSING_REQUIRED_COLUMN" }
+      ]
+    }
+  ]
+}

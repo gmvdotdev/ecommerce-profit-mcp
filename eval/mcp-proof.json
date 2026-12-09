@@ -1,0 +1,1633 @@
+{
+  "kind": "mcp-v1",
+  "testedAt": "2026-12-09T14:12:45.550Z",
+  "serverName": "gmv-ecommerce-profit-mcp",
+  "serverVersion": "1.0.0",
+  "protocolVersion": "2025-03-26",
+  "transport": "stdio",
+  "offlineVerified": true,
+  "dockerNetworkNoneVerified": true,
+  "runnerHost": "GMV QA MCP Harness",
+  "runnerRuntime": "Node.js v24.22.1",
+  "durationMs": 106.35,
+  "toolCount": 6,
+  "tools": [
+    {
+      "name": "calculate_unit_economics",
+      "title": "Calculate 5-Platform Unit Economics P&L",
+      "description": "Compute exact BigInt integer-cent per-unit and per-order P&L across Shopify, Amazon, TikTok Shop, WooCommerce, and Etsy (2026 platform fee presets, overridable): retail price, discounts, COGS, shipping/fulfillment, packaging, referral & payment fees, returns/refunds allowance, gross profit, contribution margin (CM2 & CM3), and monthly fixed-cost break-even units.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "platform",
+          "type": "string",
+          "required": true,
+          "description": "Sales channel fee preset: \"shopify\", \"amazon\", \"tiktok-shop\", \"woocommerce\", or \"etsy\".",
+          "example": "shopify"
+        },
+        {
+          "name": "retailPriceUsd",
+          "type": "number",
+          "required": true,
+          "description": "List retail selling price per unit in USD (must be > 0).",
+          "example": 58
+        },
+        {
+          "name": "unitsPerOrder",
+          "type": "integer",
+          "required": false,
+          "description": "Number of units per order (integer >= 1, default 1).",
+          "example": 1
+        },
+        {
+          "name": "discountPct",
+          "type": "number",
+          "required": false,
+          "description": "Percentage discount off gross retail price (0 to < 100, default 0).",
+          "example": 10
+        },
+        {
+          "name": "discountFixedUsd",
+          "type": "number",
+          "required": false,
+          "description": "Fixed order-level discount amount in USD (>= 0, default 0).",
+          "example": 0
+        },
+        {
+          "name": "customerShippingPaidUsd",
+          "type": "number",
+          "required": false,
+          "description": "Shipping fee paid by the customer per order in USD (>= 0, default 0).",
+          "example": 5.95
+        },
+        {
+          "name": "cogsPerUnitUsd",
+          "type": "number",
+          "required": false,
+          "description": "Landed product COGS per unit in USD (>= 0, default 0).",
+          "example": 9.4
+        },
+        {
+          "name": "shippingFulfillmentPerOrderUsd",
+          "type": "number",
+          "required": false,
+          "description": "Merchant outbound shipping and pick/pack fulfillment cost per order in USD (>= 0, default 0).",
+          "example": 6.15
+        },
+        {
+          "name": "packagingPerOrderUsd",
+          "type": "number",
+          "required": false,
+          "description": "Mailer, box, and insert packaging cost per order in USD (>= 0, default 0).",
+          "example": 1.35
+        },
+        {
+          "name": "adSpendPerOrderUsd",
+          "type": "number",
+          "required": false,
+          "description": "Optional paid acquisition cost (CAC / ad spend) per order in USD (>= 0, default 0).",
+          "example": 14
+        },
+        {
+          "name": "returnRatePct",
+          "type": "number",
+          "required": false,
+          "description": "Expected return/refund rate percentage of order revenue (0 to < 100, default 0).",
+          "example": 6
+        },
+        {
+          "name": "returnProcessingCostPerReturnUsd",
+          "type": "number",
+          "required": false,
+          "description": "Reverse logistics and restocking cost incurred per returned order in USD (>= 0, default 0).",
+          "example": 5.5
+        },
+        {
+          "name": "returnSalvageRatePct",
+          "type": "number",
+          "required": false,
+          "description": "Percentage of returned COGS recovered as resalable stock (0 to 100, default 100).",
+          "example": 50
+        },
+        {
+          "name": "platformReferralFeePct",
+          "type": "number",
+          "required": false,
+          "description": "Optional override for platform referral/transaction fee percentage (defaults to 2026 platform preset)."
+        },
+        {
+          "name": "paymentProcessingPct",
+          "type": "number",
+          "required": false,
+          "description": "Optional override for payment processing percentage (defaults to 2026 platform preset)."
+        },
+        {
+          "name": "paymentFixedFeeUsd",
+          "type": "number",
+          "required": false,
+          "description": "Optional override for fixed per-order payment fee in USD (defaults to 2026 platform preset)."
+        },
+        {
+          "name": "listingFeePerUnitUsd",
+          "type": "number",
+          "required": false,
+          "description": "Optional override for per-unit listing fee in USD (defaults to $0.20 on Etsy, $0.00 elsewhere)."
+        },
+        {
+          "name": "monthlyFixedCostsUsd",
+          "type": "number",
+          "required": false,
+          "description": "Optional monthly fixed overhead (rent, payroll, software) in USD to compute break-even monthly orders & units.",
+          "example": 12000
+        },
+        {
+          "name": "currency",
+          "type": "string",
+          "required": false,
+          "description": "3-letter ISO-4217 display currency code (default \"USD\").",
+          "example": "USD"
+        }
+      ],
+      "sampleInput": {
+        "platform": "shopify",
+        "retailPriceUsd": 58,
+        "unitsPerOrder": 1,
+        "discountPct": 10,
+        "customerShippingPaidUsd": 5.95,
+        "cogsPerUnitUsd": 9.4,
+        "shippingFulfillmentPerOrderUsd": 6.15,
+        "packagingPerOrderUsd": 1.35,
+        "returnRatePct": 6,
+        "returnProcessingCostPerReturnUsd": 5.5,
+        "returnSalvageRatePct": 50,
+        "adSpendPerOrderUsd": 14,
+        "monthlyFixedCostsUsd": 12000
+      },
+      "sampleOutput": {
+        "platform": "shopify",
+        "platformLabel": "Shopify (Shopify Payments Basic US 2026)",
+        "currency": "USD",
+        "unitsPerOrder": 1,
+        "feeAssumptions": {
+          "platformReferralFeePct": 0,
+          "paymentProcessingPct": 2.9,
+          "paymentFixedFeeCents": 30,
+          "listingFeePerUnitCents": 0,
+          "minReferralFloorApplied": false,
+          "presetNotes": "Shopify Basic US default: 0% platform referral, 2.9% + $0.30 payment processing."
+        },
+        "orderPnl": {
+          "grossMerchandiseCents": 5800,
+          "grossMerchandiseUsd": 58,
+          "totalDiscountCents": 580,
+          "totalDiscountUsd": 5.8,
+          "netProductRevenueCents": 5220,
+          "netProductRevenueUsd": 52.2,
+          "customerShippingPaidCents": 595,
+          "customerShippingPaidUsd": 5.95,
+          "grossCollectedRevenueCents": 5815,
+          "grossCollectedRevenueUsd": 58.15,
+          "refundAllowanceCents": 349,
+          "refundAllowanceUsd": 3.49,
+          "netRecognizedRevenueCents": 5466,
+          "netRecognizedRevenueUsd": 54.66,
+          "shippedCogsCents": 940,
+          "returnedCogsRecoveredCents": 28,
+          "effectiveCogsCents": 912,
+          "effectiveCogsUsd": 9.12,
+          "grossProfitCents": 4554,
+          "grossProfitUsd": 45.54,
+          "shippingFulfillmentCents": 615,
+          "shippingFulfillmentUsd": 6.15,
+          "packagingCents": 135,
+          "packagingUsd": 1.35,
+          "platformReferralFeeCents": 0,
+          "platformReferralFeeUsd": 0,
+          "paymentProcessingFeeCents": 199,
+          "paymentProcessingFeeUsd": 1.99,
+          "listingFeeCents": 0,
+          "listingFeeUsd": 0,
+          "totalPlatformFeesCents": 199,
+          "totalPlatformFeesUsd": 1.99,
+          "returnHandlingCostCents": 33,
+          "returnHandlingCostUsd": 0.33,
+          "contributionBeforeAdsCents": 3572,
+          "contributionBeforeAdsUsd": 35.72,
+          "adSpendPerOrderCents": 1400,
+          "adSpendPerOrderUsd": 14,
+          "netContributionCents": 2172,
+          "netContributionUsd": 21.72
+        },
+        "perUnit": {
+          "retailPriceCents": 5800,
+          "retailPriceUsd": 58,
+          "netRecognizedRevenueCents": 5466,
+          "netRecognizedRevenueUsd": 54.66,
+          "effectiveCogsCents": 912,
+          "effectiveCogsUsd": 9.12,
+          "grossProfitCents": 4554,
+          "grossProfitUsd": 45.54,
+          "totalPlatformFeesCents": 199,
+          "totalPlatformFeesUsd": 1.99,
+          "contributionBeforeAdsCents": 3572,
+          "contributionBeforeAdsUsd": 35.72,
+          "netContributionCents": 2172,
+          "netContributionUsd": 21.72
+        },
+        "margins": {
+          "grossMarginPct": 83.32,
+          "contributionMarginBeforeAdsPct": 65.35,
+          "netContributionMarginPct": 39.74,
+          "platformFeeSharePct": 3.42,
+          "maxAllowableCpaCents": 3572,
+          "maxAllowableCpaUsd": 35.72
+        },
+        "breakEvenMonthly": {
+          "achievable": true,
+          "monthlyFixedCostsCents": 1200000,
+          "monthlyFixedCostsUsd": 12000,
+          "breakEvenOrders": 553,
+          "breakEvenUnits": 553,
+          "breakEvenRevenueCents": 3022698,
+          "breakEvenRevenueUsd": 30226.98
+        }
+      },
+      "sampleTextPreview": "Unit Economics (Shopify (Shopify Payments Basic US 2026), 1 unit/order):\n- Net Recognized Revenue: $54.66 (5466 cents)\n- Gross Profit: $45.54 (83.32% gross margin)\n- Platform & Payment Fees: $1.99 (3.42% of collected)\n- Contribution Before Ads (CM2): $35.72 (65.35%)\n- Net Contribution Profit (CM3): $21.72 (39.74% net margin)\n- Monthly Break-Even ($12,000.00 fixed): 553 orders (553 units, $30,226.98 rev)",
+      "durationMs": 11.72,
+      "assertionsPassed": 18,
+      "assertionsTotal": 18
+    },
+    {
+      "name": "estimate_amazon_fba_fees",
+      "title": "Estimate 2026 US Amazon FBA Fees",
+      "description": "Classify 2026 US Amazon FBA size tier (small_standard, large_standard, small_bulky, large_bulky, extra_large), compute exact BigInt dimensional weight (L*W*H/139), billable shipping weight, FBA fulfillment fee (including Low-Price FBA <$10 discount), category referral fee ($0.30 minimum floor), Jan-Sep off-peak vs Oct-Dec peak monthly storage fee, and net seller payout & profit margin in integer cents.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "sellingPriceUsd",
+          "type": "number",
+          "required": true,
+          "description": "Amazon listing selling price in USD (must be > 0).",
+          "example": 34.95
+        },
+        {
+          "name": "lengthIn",
+          "type": "number",
+          "required": true,
+          "description": "Packaged unit length in inches (> 0; dimensions are auto-sorted longest/median/shortest).",
+          "example": 10.5
+        },
+        {
+          "name": "widthIn",
+          "type": "number",
+          "required": true,
+          "description": "Packaged unit width in inches (> 0).",
+          "example": 4.2
+        },
+        {
+          "name": "heightIn",
+          "type": "number",
+          "required": true,
+          "description": "Packaged unit height in inches (> 0).",
+          "example": 4.2
+        },
+        {
+          "name": "unitWeightLb",
+          "type": "number",
+          "required": false,
+          "description": "Packaged unit weight in pounds (> 0). Provide either unitWeightLb or unitWeightOz.",
+          "example": 0.95
+        },
+        {
+          "name": "unitWeightOz",
+          "type": "number",
+          "required": false,
+          "description": "Packaged unit weight in ounces (> 0). Used if unitWeightLb is omitted."
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "required": false,
+          "description": "Amazon US referral fee category (default \"general\" at 15%; supports tiered apparel, beauty, grocery, electronics_accessories, furniture, jewelry, watches, or \"custom\").",
+          "example": "home_kitchen"
+        },
+        {
+          "name": "customReferralFeePct",
+          "type": "number",
+          "required": false,
+          "description": "Referral fee percentage used when category is \"custom\" (0 to < 100)."
+        },
+        {
+          "name": "isApparel",
+          "type": "boolean",
+          "required": false,
+          "description": "Apply FBA apparel fulfillment fee schedule (auto-true when category=\"apparel\")."
+        },
+        {
+          "name": "isDangerousGoods",
+          "type": "boolean",
+          "required": false,
+          "description": "Apply FBA dangerous-goods monthly storage rates (default false).",
+          "example": false
+        },
+        {
+          "name": "season",
+          "type": "string",
+          "required": false,
+          "description": "FBA fee season: \"off_peak\" (Jan-Sep) or \"peak\" (Oct-Dec Q4 fulfillment & storage rates).",
+          "example": "peak"
+        },
+        {
+          "name": "monthsInStorage",
+          "type": "number",
+          "required": false,
+          "description": "Average months a unit stays in FBA storage before sale (0 to 60, default 1).",
+          "example": 1.5
+        },
+        {
+          "name": "lowPriceFbaEligible",
+          "type": "boolean",
+          "required": false,
+          "description": "Automatically apply the -$0.77 Low-Price FBA fulfillment discount on standard-size items priced under $10.00 (default true).",
+          "example": true
+        },
+        {
+          "name": "cogsUsd",
+          "type": "number",
+          "required": false,
+          "description": "Optional landed unit COGS in USD for net profit and ROI calculation (default 0).",
+          "example": 7.8
+        },
+        {
+          "name": "inboundShippingUsd",
+          "type": "number",
+          "required": false,
+          "description": "Optional FBA inbound placement & freight cost per unit in USD (default 0).",
+          "example": 1.15
+        },
+        {
+          "name": "adSpendPerUnitUsd",
+          "type": "number",
+          "required": false,
+          "description": "Optional Amazon PPC ad spend per unit sold in USD (default 0).",
+          "example": 4.5
+        }
+      ],
+      "sampleInput": {
+        "sellingPriceUsd": 34.95,
+        "lengthIn": 10.5,
+        "widthIn": 4.2,
+        "heightIn": 4.2,
+        "unitWeightLb": 0.95,
+        "category": "home_kitchen",
+        "season": "peak",
+        "monthsInStorage": 1.5,
+        "cogsUsd": 7.8,
+        "inboundShippingUsd": 1.15,
+        "adSpendPerUnitUsd": 4.5
+      },
+      "sampleOutput": {
+        "feeScheduleYear": 2026,
+        "marketplace": "US",
+        "season": "peak",
+        "seasonWindow": "Oct-Dec (Peak)",
+        "category": "home_kitchen",
+        "isApparel": false,
+        "isDangerousGoods": false,
+        "classification": {
+          "sizeTier": "large_standard",
+          "isStandardSize": true,
+          "sortedDimensionsIn": {
+            "longest": 10.5,
+            "median": 4.2,
+            "shortest": 4.2,
+            "lengthPlusGirth": 27.3
+          },
+          "cubicInches": 185.22,
+          "cubicFeet": 0.1072,
+          "unitWeightLb": 0.95,
+          "unitWeightOz": 15.2,
+          "dimensionalWeightLb": 1.3325,
+          "billableWeightLb": 1.3325,
+          "billableWeightSource": "dimensional_weight",
+          "weightBracket": "<= 24 oz (Non-Apparel)"
+        },
+        "fees": {
+          "sellingPriceCents": 3495,
+          "sellingPriceUsd": 34.95,
+          "rawFulfillmentFeeCents": 568,
+          "lowPriceFbaDiscountCents": 0,
+          "lowPriceDiscountApplied": false,
+          "fulfillmentFeeCents": 568,
+          "fulfillmentFeeUsd": 5.68,
+          "referralFeeCents": 524,
+          "referralFeeUsd": 5.24,
+          "referralFeeEffectivePct": 14.99,
+          "referralMinFloorApplied": false,
+          "referralFeeRule": "15% standard category rate (min $0.30)",
+          "storageRatePerCuFtCents": 240,
+          "storageRatePerCuFtUsd": 2.4,
+          "monthsInStorage": 1.5,
+          "monthlyStorageFeeCents": 39,
+          "monthlyStorageFeeUsd": 0.39,
+          "totalAmazonFeesCents": 1131,
+          "totalAmazonFeesUsd": 11.31,
+          "amazonFeeSharePct": 32.36
+        },
+        "payoutAndMargin": {
+          "netSellerPayoutCents": 2364,
+          "netSellerPayoutUsd": 23.64,
+          "netPayoutMarginPct": 67.64,
+          "cogsCents": 780,
+          "inboundShippingCents": 115,
+          "adSpendPerUnitCents": 450,
+          "netProfitCents": 1019,
+          "netProfitUsd": 10.19,
+          "netProfitMarginPct": 29.16,
+          "roiPct": 75.76
+        }
+      },
+      "sampleTextPreview": "Amazon US FBA Estimate (2026 · Oct-Dec (Peak) · large_standard):\n- Billable Weight: 1.3325 lb (dimensional_weight, dim 1.3325 lb vs unit 0.95 lb)\n- Fulfillment Fee: $5.68\n- Referral Fee: $5.24 (14.99%)\n- Storage Fee (1.5 mo @ $2.40/cu ft): $0.39\n- Total Amazon Fees: $11.31 (32.36% of price)\n- Net Seller Payout: $23.64 (67.64% payout margin) | Net Profit: $10.19 (29.16%)",
+      "durationMs": 1.03,
+      "assertionsPassed": 12,
+      "assertionsTotal": 12
+    },
+    {
+      "name": "compute_breakeven_roas_cpa",
+      "title": "Compute Break-Even ROAS, CPA, MER & LTV:CAC",
+      "description": "Compute exact BigInt integer-cent break-even ROAS (net & gross AOV), target-profit ROAS, max allowable CPA, contribution-margin-adjusted MER (aMER), and LTV:CAC ratio with payback orders, days, and months.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "aovUsd",
+          "type": "number",
+          "required": true,
+          "description": "Average Order Value (gross order price before returns) in USD (must be > 0).",
+          "example": 68
+        },
+        {
+          "name": "cogsPerOrderUsd",
+          "type": "number",
+          "required": false,
+          "description": "Landed COGS per order in USD (>= 0, default 0).",
+          "example": 12.5
+        },
+        {
+          "name": "shippingFulfillmentUsd",
+          "type": "number",
+          "required": false,
+          "description": "Outbound shipping and pick/pack fulfillment cost per order in USD (>= 0, default 0).",
+          "example": 5.8
+        },
+        {
+          "name": "packagingUsd",
+          "type": "number",
+          "required": false,
+          "description": "Packaging cost per order in USD (>= 0, default 0).",
+          "example": 1.2
+        },
+        {
+          "name": "platformFeePct",
+          "type": "number",
+          "required": false,
+          "description": "Combined platform & payment processing fee percentage of AOV (0 to < 100, default 0).",
+          "example": 2.9
+        },
+        {
+          "name": "paymentFixedFeeUsd",
+          "type": "number",
+          "required": false,
+          "description": "Fixed payment transaction fee per order in USD (e.g. 0.30, default 0).",
+          "example": 0.3
+        },
+        {
+          "name": "returnRatePct",
+          "type": "number",
+          "required": false,
+          "description": "Expected return/refund rate percentage (0 to < 100, default 0).",
+          "example": 4
+        },
+        {
+          "name": "otherVariableCostUsd",
+          "type": "number",
+          "required": false,
+          "description": "Other variable per-order cost in USD (e.g. duties or insert fees, default 0).",
+          "example": 0
+        },
+        {
+          "name": "targetNetMarginPct",
+          "type": "number",
+          "required": false,
+          "description": "Target net profit margin % after ad spend to compute target-profit ROAS and target CPA (0 to < 100, default 0).",
+          "example": 20
+        },
+        {
+          "name": "organicRevenueSharePct",
+          "type": "number",
+          "required": false,
+          "description": "Estimated organic/retention revenue share % for blended break-even MER modeling (0 to < 100, default 0).",
+          "example": 35
+        },
+        {
+          "name": "currentAdSpendUsd",
+          "type": "number",
+          "required": false,
+          "description": "Optional current period total ad spend in USD for actual MER & contribution-adjusted MER (aMER).",
+          "example": 10500
+        },
+        {
+          "name": "currentTotalStoreRevenueUsd",
+          "type": "number",
+          "required": false,
+          "description": "Optional current period total store net revenue in USD for actual MER & aMER.",
+          "example": 42000
+        },
+        {
+          "name": "ltvOrders",
+          "type": "number",
+          "required": false,
+          "description": "Expected lifetime orders per acquired customer (1 to 1,000, default 1).",
+          "example": 2.6
+        },
+        {
+          "name": "repeatOrderIntervalDays",
+          "type": "number",
+          "required": false,
+          "description": "Average days between repeat orders used for LTV payback months (1 to 3,650, default 45).",
+          "example": 40
+        },
+        {
+          "name": "cacUsd",
+          "type": "number",
+          "required": false,
+          "description": "Optional actual or planned Customer Acquisition Cost in USD (> 0) for LTV:CAC and payback timing; defaults to first-order max allowable CPA.",
+          "example": 38
+        }
+      ],
+      "sampleInput": {
+        "aovUsd": 68,
+        "cogsPerOrderUsd": 12.5,
+        "shippingFulfillmentUsd": 5.8,
+        "packagingUsd": 1.2,
+        "platformFeePct": 2.9,
+        "paymentFixedFeeUsd": 0.3,
+        "returnRatePct": 4,
+        "targetNetMarginPct": 20,
+        "organicRevenueSharePct": 35,
+        "currentAdSpendUsd": 10500,
+        "currentTotalStoreRevenueUsd": 42000,
+        "ltvOrders": 2.6,
+        "repeatOrderIntervalDays": 40,
+        "cacUsd": 38
+      },
+      "sampleOutput": {
+        "unitEconomics": {
+          "aovCents": 6800,
+          "aovUsd": 68,
+          "refundAllowanceCents": 272,
+          "netRevenuePerOrderCents": 6528,
+          "netRevenuePerOrderUsd": 65.28,
+          "platformFeeCents": 227,
+          "totalVariableCostsCents": 2177,
+          "totalVariableCostsUsd": 21.77,
+          "contributionProfitPerOrderCents": 4351,
+          "contributionProfitPerOrderUsd": 43.51,
+          "contributionMarginPct": 66.65
+        },
+        "breakeven": {
+          "breakEvenRoas": 1.5,
+          "breakEvenRoasExact4": 1.5003,
+          "breakEvenRoasOnGrossAov": 1.56,
+          "maxAllowableCpaCents": 4351,
+          "maxAllowableCpaUsd": 43.51
+        },
+        "targetProfit": {
+          "targetNetMarginPct": 20,
+          "achievable": true,
+          "targetProfitPerOrderCents": 1306,
+          "targetProfitPerOrderUsd": 13.06,
+          "targetMaxCpaCents": 3045,
+          "targetMaxCpaUsd": 30.45,
+          "targetProfitRoas": 2.14,
+          "targetProfitRoasOnGrossAov": 2.23
+        },
+        "mer": {
+          "breakEvenStoreMer": 1.5,
+          "organicRevenueSharePct": 35,
+          "blendedBreakEvenMerAtOrganicMix": 2.31,
+          "requiredContributionAdjustedMer": 1,
+          "actual": {
+            "currentAdSpendCents": 1050000,
+            "currentAdSpendUsd": 10500,
+            "currentTotalStoreRevenueCents": 4200000,
+            "currentTotalStoreRevenueUsd": 42000,
+            "actualMer": 4,
+            "estimatedStoreContributionCents": 2799357,
+            "estimatedStoreContributionUsd": 27993.57,
+            "contributionAdjustedMer": 2.67,
+            "profitableOnAdSpend": true,
+            "storeNetProfitAfterAdsCents": 1749357,
+            "storeNetProfitAfterAdsUsd": 17493.57
+          }
+        },
+        "ltvCacPayback": {
+          "ltvOrders": 2.6,
+          "repeatOrderIntervalDays": 40,
+          "ltvNetRevenueCents": 16973,
+          "ltvNetRevenueUsd": 169.73,
+          "ltvContributionProfitCents": 11313,
+          "ltvContributionProfitUsd": 113.13,
+          "evaluatedCacCents": 3800,
+          "evaluatedCacUsd": 38,
+          "evaluatedCacSource": "provided_cac",
+          "ltvContributionToCacRatio": 2.98,
+          "ltvRevenueToCacRatio": 4.47,
+          "paybackOrdersExact": 0.87,
+          "paybackOrdersWhole": 1,
+          "paybackDays": 0,
+          "paybackMonths": 0,
+          "continuousPaybackMonths": 0,
+          "paysBackWithinLifetime": true,
+          "ltvBreakevenMaxCacCents": 11313,
+          "ltvBreakevenMaxCacUsd": 113.13,
+          "ltv3xTargetMaxCacCents": 3771,
+          "ltv3xTargetMaxCacUsd": 37.71
+        }
+      },
+      "sampleTextPreview": "Break-Even ROAS & CPA (AOV $68.00, CM 66.65%):\n- Contribution Profit/Order: $43.51 -> Max Allowable CPA: $43.51\n- Break-Even ROAS: 1.5x (net revenue) / 1.56x (gross AOV)\n- Target 20% Net Margin: Target ROAS 2.14x | Target CPA $30.45\n- LTV:CAC (2.6 orders, CAC $38.00): 2.98x contribution LTV:CAC | Payback: 1 order (0 mo)\n- Actual MER: 4x | Contribution-Adjusted MER (aMER): 2.67x (profitable)",
+      "durationMs": 0.58,
+      "assertionsPassed": 12,
+      "assertionsTotal": 12
+    },
+    {
+      "name": "audit_ad_campaign_csv",
+      "title": "Audit Meta, Google & TikTok Ad Campaign CSV",
+      "description": "Parse Meta Ads, Google Ads, or TikTok Ads CSV/TSV/semicolon exports offline (prototype-safe Object.create(null), <= 5 MB, <= 10,000 rows), auto-normalize common columns, compute exact BigInt integer-cent blended ROAS/CPA/CTR/CPC/CPM, flag wasted spend (0 conversions), creative fatigue (high frequency + low CTR), and unprofitable ROAS vs break-even, and output prioritized kill/fix/scale budget reallocation actions.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "csvText",
+          "type": "string",
+          "required": true,
+          "description": "Raw UTF-8 CSV, TSV, or semicolon-delimited ad campaign export including headers (max 5 MB, max 10,000 data rows).",
+          "example": "platform,campaign,ad_set,ad_name,spend,conversion_value,impressions,clicks,purchases,frequency\nMeta,Q4 Prospecting Broad,Lookalike 1%,UGC Hook A,$1240.50,$4341.75,85000,1785,62,2.1\nMeta,Q4 Retargeting 30d,Site Visitors,Static Carousel B,$480.00,$912.00,44000,308,14,4.8\nTikTok,Spark Ads Launch,Broad US Female,Creator Clip 07,$315.25,$0.00,62000,434,0,1.9\nGoogle,Brand Search Exact,Core Brand,RSA Headline 1,$420.00,$2688.00,18500,1295,41,1.3\nGoogle,PMax Generic Catchall,All Products,Feed Asset Group,$610.00,$915.00,92000,1104,13,2.4\nTikTok,Creator Whitelist,Skincare Interest,Before After 02,$260.00,$884.00,51000,969,15,2.2"
+        },
+        {
+          "name": "delimiter",
+          "type": "string",
+          "required": false,
+          "description": "Field delimiter override, or \"auto\" to detect comma, tab, or semicolon.",
+          "example": "auto"
+        },
+        {
+          "name": "breakEvenRoas",
+          "type": "number",
+          "required": false,
+          "description": "Merchant break-even ROAS threshold (> 0, default 2.0). Entities below this are flagged unprofitable.",
+          "example": 2
+        },
+        {
+          "name": "targetRoas",
+          "type": "number",
+          "required": false,
+          "description": "Target ROAS threshold to qualify for \"scale\" recommendations (defaults to 1.25x breakEvenRoas).",
+          "example": 3
+        },
+        {
+          "name": "fatigueFrequencyThreshold",
+          "type": "number",
+          "required": false,
+          "description": "Frequency threshold at or above which low-CTR ads are flagged for creative fatigue (default 3.5).",
+          "example": 3.5
+        },
+        {
+          "name": "fatigueCtrPctThreshold",
+          "type": "number",
+          "required": false,
+          "description": "CTR percentage below which high-frequency ads are flagged for creative fatigue (default 1.0%).",
+          "example": 1
+        },
+        {
+          "name": "minSpendForActionUsd",
+          "type": "number",
+          "required": false,
+          "description": "Minimum entity spend in USD before recommending immediate \"kill\" or \"scale\" (default 25).",
+          "example": 50
+        },
+        {
+          "name": "groupBy",
+          "type": "string",
+          "required": false,
+          "description": "Aggregation grain: \"entity\" (platform+campaign+ad_set+ad_name), \"campaign\", or \"platform\".",
+          "example": "entity"
+        },
+        {
+          "name": "maxActions",
+          "type": "integer",
+          "required": false,
+          "description": "Maximum prioritized kill/fix/scale actions returned (1 to 500, default 50).",
+          "example": 50
+        }
+      ],
+      "sampleInput": {
+        "csvText": "platform,campaign,ad_set,ad_name,spend,conversion_value,impressions,clicks,purchases,frequency\nMeta,Q4 Prospecting Broad,Lookalike 1%,UGC Hook A,$1240.50,$4341.75,85000,1785,62,2.1\nMeta,Q4 Retargeting 30d,Site Visitors,Static Carousel B,$480.00,$912.00,44000,308,14,4.8\nTikTok,Spark Ads Launch,Broad US Female,Creator Clip 07,$315.25,$0.00,62000,434,0,1.9\nGoogle,Brand Search Exact,Core Brand,RSA Headline 1,$420.00,$2688.00,18500,1295,41,1.3\nGoogle,PMax Generic Catchall,All Products,Feed Asset Group,$610.00,$915.00,92000,1104,13,2.4\nTikTok,Creator Whitelist,Skincare Interest,Before After 02,$260.00,$884.00,51000,969,15,2.2",
+        "breakEvenRoas": 2,
+        "targetRoas": 3,
+        "fatigueFrequencyThreshold": 3.5,
+        "fatigueCtrPctThreshold": 1,
+        "minSpendForActionUsd": 50
+      },
+      "sampleOutput": {
+        "meta": {
+          "delimiter": ",",
+          "rowsProcessed": 6,
+          "skippedRows": 0,
+          "uniqueEntities": 6,
+          "groupBy": "entity",
+          "blockedUnsafeHeaders": 0,
+          "mappedColumns": {
+            "campaign": "campaign",
+            "ad_set": "ad_set",
+            "ad_name": "ad_name",
+            "platform": "platform",
+            "spend": "spend",
+            "revenue": "conversion_value",
+            "impressions": "impressions",
+            "clicks": "clicks",
+            "conversions": "purchases",
+            "frequency": "frequency",
+            "reach": null
+          },
+          "thresholds": {
+            "breakEvenRoas": 2,
+            "targetRoas": 3,
+            "fatigueFrequencyThreshold": 3.5,
+            "fatigueCtrPctThreshold": 1,
+            "minSpendForActionCents": 5000
+          }
+        },
+        "summary": {
+          "totalSpendCents": 332575,
+          "totalSpendUsd": 3325.75,
+          "totalRevenueCents": 974075,
+          "totalRevenueUsd": 9740.75,
+          "totalImpressions": 352500,
+          "totalClicks": 5895,
+          "totalConversions": 145,
+          "blendedRoas": 2.93,
+          "blendedCpaCents": 2294,
+          "blendedCpaUsd": 22.94,
+          "blendedCtrPct": 1.67,
+          "blendedCpcCents": 56,
+          "blendedCpcUsd": 0.56,
+          "blendedCpmCents": 943,
+          "blendedCpmUsd": 9.43,
+          "wastedSpendCents": 31525,
+          "wastedSpendUsd": 315.25,
+          "wastedSpendSharePct": 9.48
+        },
+        "diagnostics": {
+          "wastedEntityCount": 1,
+          "fatiguedEntityCount": 1,
+          "unprofitableEntityCount": 2,
+          "scalableEntityCount": 3,
+          "actionCounts": {
+            "kill": 1,
+            "fix": 2,
+            "scale": 3,
+            "hold": 0
+          },
+          "reclaimableBudgetCents": 31525,
+          "reclaimableBudgetUsd": 315.25,
+          "atRiskBudgetCents": 109000,
+          "atRiskBudgetUsd": 1090,
+          "scalableSpendCents": 192050,
+          "scalableSpendUsd": 1920.5
+        },
+        "byPlatform": [
+          {
+            "platform": "meta",
+            "entityCount": 2,
+            "spendCents": 172050,
+            "spendUsd": 1720.5,
+            "spendSharePct": 51.73,
+            "revenueCents": 525375,
+            "revenueUsd": 5253.75,
+            "conversions": 76,
+            "roas": 3.05,
+            "cpaCents": 2264,
+            "cpaUsd": 22.64,
+            "ctrPct": 1.62,
+            "wastedSpendCents": 0,
+            "wastedSpendUsd": 0
+          },
+          {
+            "platform": "google",
+            "entityCount": 2,
+            "spendCents": 103000,
+            "spendUsd": 1030,
+            "spendSharePct": 30.97,
+            "revenueCents": 360300,
+            "revenueUsd": 3603,
+            "conversions": 54,
+            "roas": 3.5,
+            "cpaCents": 1907,
+            "cpaUsd": 19.07,
+            "ctrPct": 2.17,
+            "wastedSpendCents": 0,
+            "wastedSpendUsd": 0
+          },
+          {
+            "platform": "tiktok",
+            "entityCount": 2,
+            "spendCents": 57525,
+            "spendUsd": 575.25,
+            "spendSharePct": 17.3,
+            "revenueCents": 88400,
+            "revenueUsd": 884,
+            "conversions": 15,
+            "roas": 1.54,
+            "cpaCents": 3835,
+            "cpaUsd": 38.35,
+            "ctrPct": 1.24,
+            "wastedSpendCents": 31525,
+            "wastedSpendUsd": 315.25
+          }
+        ],
+        "actions": [
+          {
+            "platform": "tiktok",
+            "campaign": "Spark Ads Launch",
+            "adSet": "Broad US Female",
+            "adName": "Creator Clip 07",
+            "action": "kill",
+            "flags": [
+              "WASTED_SPEND"
+            ],
+            "reasons": [
+              "Spent $315.25 with 0 conversions."
+            ],
+            "recommendation": "Pause immediately and reallocate $315.25 to high-ROAS winners.",
+            "spendCents": 31525,
+            "spendUsd": 315.25,
+            "revenueCents": 0,
+            "revenueUsd": 0,
+            "impressions": 62000,
+            "clicks": 434,
+            "conversions": 0,
+            "roas": 0,
+            "cpaCents": null,
+            "cpaUsd": null,
+            "ctrPct": 0.7,
+            "cpcCents": 73,
+            "cpcUsd": 0.73,
+            "frequency": 1.9
+          },
+          {
+            "platform": "google",
+            "campaign": "PMax Generic Catchall",
+            "adSet": "All Products",
+            "adName": "Feed Asset Group",
+            "action": "fix",
+            "flags": [
+              "UNPROFITABLE_ROAS"
+            ],
+            "reasons": [
+              "ROAS 1.5x is below break-even 2x."
+            ],
+            "recommendation": "Audit landing page, offer, or bid cap — ROAS is below break-even; tighten targeting or pause if unimproved.",
+            "spendCents": 61000,
+            "spendUsd": 610,
+            "revenueCents": 91500,
+            "revenueUsd": 915,
+            "impressions": 92000,
+            "clicks": 1104,
+            "conversions": 13,
+            "roas": 1.5,
+            "cpaCents": 4692,
+            "cpaUsd": 46.92,
+            "ctrPct": 1.2,
+            "cpcCents": 55,
+            "cpcUsd": 0.55,
+            "frequency": 2.4
+          },
+          {
+            "platform": "meta",
+            "campaign": "Q4 Retargeting 30d",
+            "adSet": "Site Visitors",
+            "adName": "Static Carousel B",
+            "action": "fix",
+            "flags": [
+              "CREATIVE_FATIGUE",
+              "UNPROFITABLE_ROAS"
+            ],
+            "reasons": [
+              "Creative fatigue: frequency 4.8 (>= 3.5) with low CTR 0.7% (< 1%).",
+              "ROAS 1.9x is below break-even 2x."
+            ],
+            "recommendation": "Rotate fresh creative hooks and expand audience to relieve frequency fatigue before scaling.",
+            "spendCents": 48000,
+            "spendUsd": 480,
+            "revenueCents": 91200,
+            "revenueUsd": 912,
+            "impressions": 44000,
+            "clicks": 308,
+            "conversions": 14,
+            "roas": 1.9,
+            "cpaCents": 3429,
+            "cpaUsd": 34.29,
+            "ctrPct": 0.7,
+            "cpcCents": 156,
+            "cpcUsd": 1.56,
+            "frequency": 4.8
+          },
+          {
+            "platform": "meta",
+            "campaign": "Q4 Prospecting Broad",
+            "adSet": "Lookalike 1%",
+            "adName": "UGC Hook A",
+            "action": "scale",
+            "flags": [
+              "HIGH_PERFORMER"
+            ],
+            "reasons": [
+              "ROAS 3.5x meets/exceeds scale target 3x."
+            ],
+            "recommendation": "Increase budget by 20-30% incrementally using reclaimed wasted spend; ROAS 3.5x beats 3x target.",
+            "spendCents": 124050,
+            "spendUsd": 1240.5,
+            "revenueCents": 434175,
+            "revenueUsd": 4341.75,
+            "impressions": 85000,
+            "clicks": 1785,
+            "conversions": 62,
+            "roas": 3.5,
+            "cpaCents": 2001,
+            "cpaUsd": 20.01,
+            "ctrPct": 2.1,
+            "cpcCents": 69,
+            "cpcUsd": 0.69,
+            "frequency": 2.1
+          },
+          {
+            "platform": "google",
+            "campaign": "Brand Search Exact",
+            "adSet": "Core Brand",
+            "adName": "RSA Headline 1",
+            "action": "scale",
+            "flags": [
+              "HIGH_PERFORMER"
+            ],
+            "reasons": [
+              "ROAS 6.4x meets/exceeds scale target 3x."
+            ],
+            "recommendation": "Increase budget by 20-30% incrementally using reclaimed wasted spend; ROAS 6.4x beats 3x target.",
+            "spendCents": 42000,
+            "spendUsd": 420,
+            "revenueCents": 268800,
+            "revenueUsd": 2688,
+            "impressions": 18500,
+            "clicks": 1295,
+            "conversions": 41,
+            "roas": 6.4,
+            "cpaCents": 1024,
+            "cpaUsd": 10.24,
+            "ctrPct": 7,
+            "cpcCents": 32,
+            "cpcUsd": 0.32,
+            "frequency": 1.3
+          },
+          {
+            "platform": "tiktok",
+            "campaign": "Creator Whitelist",
+            "adSet": "Skincare Interest",
+            "adName": "Before After 02",
+            "action": "scale",
+            "flags": [
+              "HIGH_PERFORMER"
+            ],
+            "reasons": [
+              "ROAS 3.4x meets/exceeds scale target 3x."
+            ],
+            "recommendation": "Increase budget by 20-30% incrementally using reclaimed wasted spend; ROAS 3.4x beats 3x target.",
+            "spendCents": 26000,
+            "spendUsd": 260,
+            "revenueCents": 88400,
+            "revenueUsd": 884,
+            "impressions": 51000,
+            "clicks": 969,
+            "conversions": 15,
+            "roas": 3.4,
+            "cpaCents": 1733,
+            "cpaUsd": 17.33,
+            "ctrPct": 1.9,
+            "cpcCents": 27,
+            "cpcUsd": 0.27,
+            "frequency": 2.2
+          }
+        ]
+      },
+      "sampleTextPreview": "Ad Campaign Audit (6 rows, 6 entities across 3 platforms):\n- Total Spend: $3,325.75 | Attributed Revenue: $9,740.75 | Blended ROAS: 2.93x\n- Blended CPA: $22.94 | CTR: 1.67% | CPC: $0.56\n- Wasted Spend (0 conversions): $315.25 (9.48% of total spend across 1 entities)\n- Creative Fatigue Flags: 1 | Unprofitable ROAS Flags (< 2x): 2\n- Actions: 1 KILL ($315.25 reclaimable), 2 FIX ($1,090.00 at risk), 3 SCALE, 0 HOLD",
+      "durationMs": 1.76,
+      "assertionsPassed": 17,
+      "assertionsTotal": 17
+    },
+    {
+      "name": "simulate_bundle_discount_margin",
+      "title": "Simulate Bundle, BOGO & Volume Discount Margin",
+      "description": "Compare a baseline single-unit order against tiered volume discounts, bundles, BOGO offers, and free-shipping thresholds using exact BigInt integer cents — computing incremental contribution profit per order, exact margin delta (percentage points), and required conversion-rate lift to break even.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "unitPriceUsd",
+          "type": "number",
+          "required": true,
+          "description": "Baseline single-unit selling price in USD (must be > 0).",
+          "example": 48
+        },
+        {
+          "name": "unitCogsUsd",
+          "type": "number",
+          "required": false,
+          "description": "Landed COGS per unit in USD (>= 0, default 0).",
+          "example": 9.5
+        },
+        {
+          "name": "baseShippingCostUsd",
+          "type": "number",
+          "required": false,
+          "description": "Merchant outbound shipping & fulfillment cost for a 1-unit order in USD (>= 0, default 0).",
+          "example": 5.85
+        },
+        {
+          "name": "incrementalShippingPerExtraUnitUsd",
+          "type": "number",
+          "required": false,
+          "description": "Additional merchant shipping/weight cost for each extra unit in the same parcel in USD (>= 0, default 0).",
+          "example": 0.95
+        },
+        {
+          "name": "packagingCostUsd",
+          "type": "number",
+          "required": false,
+          "description": "Base per-order box/mailer packaging cost in USD (>= 0, default 0).",
+          "example": 1.25
+        },
+        {
+          "name": "customerShippingPaidUsd",
+          "type": "number",
+          "required": false,
+          "description": "Shipping fee paid by customer on baseline orders (waived when offer grants free shipping; default 0).",
+          "example": 5.95
+        },
+        {
+          "name": "platformFeePct",
+          "type": "number",
+          "required": false,
+          "description": "Platform + payment processing fee percentage of order revenue (default 2.9%).",
+          "example": 2.9
+        },
+        {
+          "name": "paymentFixedFeeUsd",
+          "type": "number",
+          "required": false,
+          "description": "Fixed per-order payment fee in USD (default 0.30).",
+          "example": 0.3
+        },
+        {
+          "name": "adSpendPerOrderUsd",
+          "type": "number",
+          "required": false,
+          "description": "Optional fixed ad spend / CAC per order in USD (default 0).",
+          "example": 15
+        },
+        {
+          "name": "baselineConversionRatePct",
+          "type": "number",
+          "required": false,
+          "description": "Optional store baseline conversion rate % (e.g. 2.5) to compute absolute required break-even conversion rate %.",
+          "example": 2.8
+        },
+        {
+          "name": "offers",
+          "type": "object[]",
+          "required": true,
+          "description": "Array of 1 to 25 promotional offer scenarios to compare against the baseline 1-unit order."
+        }
+      ],
+      "sampleInput": {
+        "unitPriceUsd": 48,
+        "unitCogsUsd": 9.5,
+        "baseShippingCostUsd": 5.85,
+        "incrementalShippingPerExtraUnitUsd": 0.95,
+        "packagingCostUsd": 1.25,
+        "customerShippingPaidUsd": 5.95,
+        "platformFeePct": 2.9,
+        "paymentFixedFeeUsd": 0.3,
+        "adSpendPerOrderUsd": 15,
+        "baselineConversionRatePct": 2.8,
+        "offers": [
+          {
+            "name": "Buy 2 Save 15%",
+            "type": "tiered_volume",
+            "quantity": 2,
+            "discountPct": 15,
+            "freeShipping": true
+          },
+          {
+            "name": "3-Bottle Routine Bundle",
+            "type": "bundle",
+            "quantity": 3,
+            "bundlePriceUsd": 119,
+            "freeShipping": true,
+            "extraPackagingUsd": 1.1
+          },
+          {
+            "name": "Buy 1 Get 1 Free",
+            "type": "bogo",
+            "buyQuantity": 1,
+            "getQuantity": 1,
+            "getDiscountPct": 100,
+            "freeShipping": false
+          },
+          {
+            "name": "Free Shipping Over $75",
+            "type": "free_shipping_threshold",
+            "freeShippingThresholdUsd": 75
+          }
+        ]
+      },
+      "sampleOutput": {
+        "baseline": {
+          "units": 1,
+          "grossMerchandiseCents": 4800,
+          "grossMerchandiseUsd": 48,
+          "customerShippingPaidCents": 595,
+          "totalRevenueCents": 5395,
+          "totalRevenueUsd": 53.95,
+          "cogsCents": 950,
+          "merchantShippingCents": 585,
+          "packagingCents": 125,
+          "platformFeesCents": 186,
+          "adSpendPerOrderCents": 1500,
+          "contributionProfitCents": 2049,
+          "contributionProfitUsd": 20.49,
+          "contributionMarginPct": 37.98,
+          "baselineConversionRatePct": 2.8
+        },
+        "offers": [
+          {
+            "name": "Buy 2 Save 15%",
+            "type": "tiered_volume",
+            "units": 2,
+            "freeShippingApplied": true,
+            "grossMerchandiseCents": 9600,
+            "grossMerchandiseUsd": 96,
+            "discountCents": 1440,
+            "discountUsd": 14.4,
+            "effectiveDiscountPct": 15,
+            "totalRevenueCents": 8160,
+            "totalRevenueUsd": 81.6,
+            "cogsCents": 1900,
+            "merchantShippingCents": 680,
+            "platformFeesCents": 267,
+            "contributionProfitCents": 3688,
+            "contributionProfitUsd": 36.88,
+            "contributionMarginPct": 45.2,
+            "incrementalProfitPerOrderCents": 1639,
+            "incrementalProfitPerOrderUsd": 16.39,
+            "marginDeltaPts": 7.22,
+            "breakevenAchievable": true,
+            "requiredCvrMultiplier": 0.5556,
+            "requiredCvrLiftPct": -44.44,
+            "requiredConversionRatePct": 1.56,
+            "verdict": "accretive"
+          },
+          {
+            "name": "3-Bottle Routine Bundle",
+            "type": "bundle",
+            "units": 3,
+            "freeShippingApplied": true,
+            "grossMerchandiseCents": 14400,
+            "grossMerchandiseUsd": 144,
+            "discountCents": 2500,
+            "discountUsd": 25,
+            "effectiveDiscountPct": 17.36,
+            "totalRevenueCents": 11900,
+            "totalRevenueUsd": 119,
+            "cogsCents": 2850,
+            "merchantShippingCents": 775,
+            "platformFeesCents": 375,
+            "contributionProfitCents": 6165,
+            "contributionProfitUsd": 61.65,
+            "contributionMarginPct": 51.81,
+            "incrementalProfitPerOrderCents": 4116,
+            "incrementalProfitPerOrderUsd": 41.16,
+            "marginDeltaPts": 13.83,
+            "breakevenAchievable": true,
+            "requiredCvrMultiplier": 0.3324,
+            "requiredCvrLiftPct": -66.76,
+            "requiredConversionRatePct": 0.93,
+            "verdict": "accretive"
+          },
+          {
+            "name": "Buy 1 Get 1 Free",
+            "type": "bogo",
+            "units": 2,
+            "freeShippingApplied": false,
+            "grossMerchandiseCents": 9600,
+            "grossMerchandiseUsd": 96,
+            "discountCents": 4800,
+            "discountUsd": 48,
+            "effectiveDiscountPct": 50,
+            "totalRevenueCents": 5395,
+            "totalRevenueUsd": 53.95,
+            "cogsCents": 1900,
+            "merchantShippingCents": 680,
+            "platformFeesCents": 186,
+            "contributionProfitCents": 1004,
+            "contributionProfitUsd": 10.04,
+            "contributionMarginPct": 18.61,
+            "incrementalProfitPerOrderCents": -1045,
+            "incrementalProfitPerOrderUsd": -10.45,
+            "marginDeltaPts": -19.37,
+            "breakevenAchievable": true,
+            "requiredCvrMultiplier": 2.0408,
+            "requiredCvrLiftPct": 104.08,
+            "requiredConversionRatePct": 5.71,
+            "verdict": "requires_cvr_lift"
+          },
+          {
+            "name": "Free Shipping Over $75",
+            "type": "free_shipping_threshold",
+            "units": 2,
+            "freeShippingApplied": true,
+            "freeShippingThresholdCents": 7500,
+            "grossMerchandiseCents": 9600,
+            "grossMerchandiseUsd": 96,
+            "discountCents": 0,
+            "discountUsd": 0,
+            "effectiveDiscountPct": 0,
+            "totalRevenueCents": 9600,
+            "totalRevenueUsd": 96,
+            "cogsCents": 1900,
+            "merchantShippingCents": 680,
+            "platformFeesCents": 308,
+            "contributionProfitCents": 5087,
+            "contributionProfitUsd": 50.87,
+            "contributionMarginPct": 52.99,
+            "incrementalProfitPerOrderCents": 3038,
+            "incrementalProfitPerOrderUsd": 30.38,
+            "marginDeltaPts": 15.01,
+            "breakevenAchievable": true,
+            "requiredCvrMultiplier": 0.4028,
+            "requiredCvrLiftPct": -59.72,
+            "requiredConversionRatePct": 1.13,
+            "verdict": "accretive"
+          }
+        ],
+        "bestOffer": {
+          "name": "3-Bottle Routine Bundle",
+          "type": "bundle",
+          "contributionProfitCents": 6165,
+          "contributionProfitUsd": 61.65,
+          "incrementalProfitPerOrderCents": 4116,
+          "incrementalProfitPerOrderUsd": 41.16,
+          "requiredCvrLiftPct": -66.76,
+          "verdict": "accretive"
+        }
+      },
+      "sampleTextPreview": "Bundle & Discount Simulation (Baseline 1-unit profit: $20.49, 37.98% CM):\n- Buy 2 Save 15% [tiered_volume, 2u]: Profit $36.88 (+$16.39/order, +7.22 pts) -> accretive (tolerates up to 44.44% CVR drop)\n- 3-Bottle Routine Bundle [bundle, 3u]: Profit $61.65 (+$41.16/order, +13.83 pts) -> accretive (tolerates up to 66.76% CVR drop)\n- Buy 1 Get 1 Free [bogo, 2u]: Profit $10.04 (-$10.45/order, -19.37 pts) -> needs +104.08% CVR lift\n- Free Shipping Over $75 [free_shipping_threshold, 2u]: Profit $50.8...",
+      "durationMs": 1.05,
+      "assertionsPassed": 13,
+      "assertionsTotal": 13
+    },
+    {
+      "name": "analyze_cohort_rfm_csv",
+      "title": "Analyze Customer Cohort RFM from Order CSV",
+      "description": "Parse an RFC-4180 order-log CSV/TSV/semicolon export offline (prototype-safe Object.create(null), <= 5 MB, <= 10,000 rows), aggregate exact BigInt integer-cent customer spend, compute deterministic Hazen quintile scores (1-5), classify customers into 11 canonical DTC segments (Champions, Loyal, Potential Loyalist, Recent Customers, Promising, Need Attention, About to Sleep, At Risk, Cannot Lose Them, Hibernating, Lost), and rank priority win-back customers.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "csvText",
+          "type": "string",
+          "required": true,
+          "description": "Raw UTF-8 CSV, TSV, or semicolon-delimited order log with customer_id/email, order_date, and order_amount/total columns (max 5 MB, max 10,000 rows).",
+          "example": "order_id,customer_id,order_date,order_amount,status\nORD-1001,cust_01,2026-11-28,$185.00,paid\nORD-1002,cust_01,2026-10-14,$162.50,paid\nORD-1003,cust_01,2026-08-22,$148.00,paid\nORD-1004,cust_01,2026-06-10,$139.00,paid\nORD-1005,cust_02,2026-11-25,$140.00,paid\nORD-1006,cust_02,2026-09-30,$135.00,paid\nORD-1007,cust_02,2026-07-15,$120.00,paid\nORD-1008,cust_03,2026-04-02,$240.00,paid\nORD-1009,cust_03,2026-02-18,$210.00,paid\nORD-1010,cust_03,2025-12-20,$195.00,paid\nORD-1011,cust_03,2025-10-05,$175.00,paid\nORD-1012,cust_04,2026-11-29,$49.95,paid\nORD-1013,cust_05,2026-11-12,$84.00,paid\nORD-1014,cust_05,2026-10-01,$79.00,paid\nORD-1015,cust_06,2026-09-18,$95.00,paid\nORD-1016,cust_06,2026-07-04,$88.50,paid\nORD-1017,cust_07,2026-06-15,$110.00,paid\nORD-1018,cust_07,2026-04-11,$105.00,paid\nORD-1019,cust_08,2026-03-01,$42.00,paid\nORD-1020,cust_09,2026-10-20,$58.00,paid\nORD-1021,cust_10,2026-08-05,$64.00,paid\nORD-1022,cust_11,2026-05-12,$52.00,paid\nORD-1023,cust_12,2026-01-14,$38.00,paid\nORD-1024,cust_12,2026-11-20,$999.00,cancelled"
+        },
+        {
+          "name": "delimiter",
+          "type": "string",
+          "required": false,
+          "description": "Field delimiter override, or \"auto\" to detect comma, tab, or semicolon.",
+          "example": "auto"
+        },
+        {
+          "name": "asOfDate",
+          "type": "string",
+          "required": false,
+          "description": "Optional ISO reference date (YYYY-MM-DD) for recency calculation. Defaults deterministically to 1 day after the latest order date in the CSV.",
+          "example": "2026-12-01"
+        },
+        {
+          "name": "maxWinBackCustomers",
+          "type": "integer",
+          "required": false,
+          "description": "Maximum number of priority win-back customers to return (1 to 100, default 20).",
+          "example": 10
+        }
+      ],
+      "sampleInput": {
+        "asOfDate": "2026-12-01",
+        "csvText": "order_id,customer_id,order_date,order_amount,status\nORD-1001,cust_01,2026-11-28,$185.00,paid\nORD-1002,cust_01,2026-10-14,$162.50,paid\nORD-1003,cust_01,2026-08-22,$148.00,paid\nORD-1004,cust_01,2026-06-10,$139.00,paid\nORD-1005,cust_02,2026-11-25,$140.00,paid\nORD-1006,cust_02,2026-09-30,$135.00,paid\nORD-1007,cust_02,2026-07-15,$120.00,paid\nORD-1008,cust_03,2026-04-02,$240.00,paid\nORD-1009,cust_03,2026-02-18,$210.00,paid\nORD-1010,cust_03,2025-12-20,$195.00,paid\nORD-1011,cust_03,2025-10-05,$175.00,paid\nORD-1012,cust_04,2026-11-29,$49.95,paid\nORD-1013,cust_05,2026-11-12,$84.00,paid\nORD-1014,cust_05,2026-10-01,$79.00,paid\nORD-1015,cust_06,2026-09-18,$95.00,paid\nORD-1016,cust_06,2026-07-04,$88.50,paid\nORD-1017,cust_07,2026-06-15,$110.00,paid\nORD-1018,cust_07,2026-04-11,$105.00,paid\nORD-1019,cust_08,2026-03-01,$42.00,paid\nORD-1020,cust_09,2026-10-20,$58.00,paid\nORD-1021,cust_10,2026-08-05,$64.00,paid\nORD-1022,cust_11,2026-05-12,$52.00,paid\nORD-1023,cust_12,2026-01-14,$38.00,paid\nORD-1024,cust_12,2026-11-20,$999.00,cancelled",
+        "maxWinBackCustomers": 10
+      },
+      "sampleOutput": {
+        "meta": {
+          "delimiter": ",",
+          "asOfDate": "2026-12-01",
+          "asOfDateSource": "provided",
+          "scoringMethod": "hazen_quintile_1_to_5_bigint",
+          "segmentCount": 11,
+          "blockedUnsafeHeaders": 0,
+          "mappedColumns": {
+            "customer_id": "customer_id",
+            "order_date": "order_date",
+            "order_amount": "order_amount",
+            "order_id": "order_id",
+            "status": "status"
+          }
+        },
+        "summary": {
+          "rowsProcessed": 23,
+          "totalOrdersProcessed": 23,
+          "excludedOrdersCount": 1,
+          "uniqueCustomers": 12,
+          "repeatCustomerRatePct": 50,
+          "totalRevenueCents": 271495,
+          "totalRevenueUsd": 2714.95,
+          "averageCustomerLtvCents": 22625,
+          "averageCustomerLtvUsd": 226.25,
+          "averageOrderValueCents": 11804,
+          "averageOrderValueUsd": 118.04,
+          "priorityWinBackCount": 3,
+          "priorityWinBackRevenueCents": 109900,
+          "priorityWinBackRevenueUsd": 1099
+        },
+        "segments": [
+          {
+            "segment": "Champions",
+            "customerCount": 1,
+            "customerSharePct": 8.33,
+            "revenueCents": 63450,
+            "revenueUsd": 634.5,
+            "revenueSharePct": 23.37,
+            "avgRecencyDays": 3,
+            "avgFrequency": 4,
+            "avgMonetaryCents": 63450,
+            "avgMonetaryUsd": 634.5,
+            "recommendedAction": "Reward with VIP early access, referral perks, and ambassador drops; avoid heavy discounting."
+          },
+          {
+            "segment": "Loyal",
+            "customerCount": 2,
+            "customerSharePct": 16.67,
+            "revenueCents": 57850,
+            "revenueUsd": 578.5,
+            "revenueSharePct": 21.31,
+            "avgRecencyDays": 40,
+            "avgFrequency": 2.5,
+            "avgMonetaryCents": 28925,
+            "avgMonetaryUsd": 289.25,
+            "recommendedAction": "Upsell higher-margin bundles, subscription tiers, and review/UGC requests."
+          },
+          {
+            "segment": "Potential Loyalist",
+            "customerCount": 3,
+            "customerSharePct": 25,
+            "revenueCents": 27095,
+            "revenueUsd": 270.95,
+            "revenueSharePct": 9.98,
+            "avgRecencyDays": 21,
+            "avgFrequency": 1.33,
+            "avgMonetaryCents": 9032,
+            "avgMonetaryUsd": 90.32,
+            "recommendedAction": "Nurture into repeat habit with second-purchase bundle offers and loyalty enrollment."
+          },
+          {
+            "segment": "Recent Customers",
+            "customerCount": 0,
+            "customerSharePct": 0,
+            "revenueCents": 0,
+            "revenueUsd": 0,
+            "revenueSharePct": 0,
+            "avgRecencyDays": null,
+            "avgFrequency": null,
+            "avgMonetaryCents": 0,
+            "avgMonetaryUsd": 0,
+            "recommendedAction": "Run post-purchase onboarding, usage education, and 21-day replenishment reminders."
+          },
+          {
+            "segment": "Promising",
+            "customerCount": 0,
+            "customerSharePct": 0,
+            "revenueCents": 0,
+            "revenueUsd": 0,
+            "revenueSharePct": 0,
+            "avgRecencyDays": null,
+            "avgFrequency": null,
+            "avgMonetaryCents": 0,
+            "avgMonetaryUsd": 0,
+            "recommendedAction": "Send brand story proof and curated best-seller cross-sell recommendations."
+          },
+          {
+            "segment": "Need Attention",
+            "customerCount": 0,
+            "customerSharePct": 0,
+            "revenueCents": 0,
+            "revenueUsd": 0,
+            "revenueSharePct": 0,
+            "avgRecencyDays": null,
+            "avgFrequency": null,
+            "avgMonetaryCents": 0,
+            "avgMonetaryUsd": 0,
+            "recommendedAction": "Trigger personalized replenishment or limited-time bundle before recency slips further."
+          },
+          {
+            "segment": "About to Sleep",
+            "customerCount": 1,
+            "customerSharePct": 8.33,
+            "revenueCents": 6400,
+            "revenueUsd": 64,
+            "revenueSharePct": 2.36,
+            "avgRecencyDays": 118,
+            "avgFrequency": 1,
+            "avgMonetaryCents": 6400,
+            "avgMonetaryUsd": 64,
+            "recommendedAction": "Send soft re-engagement flow featuring new arrivals and social proof."
+          },
+          {
+            "segment": "At Risk",
+            "customerCount": 1,
+            "customerSharePct": 8.33,
+            "revenueCents": 21500,
+            "revenueUsd": 215,
+            "revenueSharePct": 7.92,
+            "avgRecencyDays": 169,
+            "avgFrequency": 2,
+            "avgMonetaryCents": 21500,
+            "avgMonetaryUsd": 215,
+            "recommendedAction": "Launch multi-step win-back sequence (email + SMS) with targeted incentive before churn."
+          },
+          {
+            "segment": "Cannot Lose Them",
+            "customerCount": 1,
+            "customerSharePct": 8.33,
+            "revenueCents": 82000,
+            "revenueUsd": 820,
+            "revenueSharePct": 30.2,
+            "avgRecencyDays": 243,
+            "avgFrequency": 4,
+            "avgMonetaryCents": 82000,
+            "avgMonetaryUsd": 820,
+            "recommendedAction": "Priority VIP win-back outreach: personal concierge check-in + exclusive credit or gift-with-purchase."
+          },
+          {
+            "segment": "Hibernating",
+            "customerCount": 1,
+            "customerSharePct": 8.33,
+            "revenueCents": 5200,
+            "revenueUsd": 52,
+            "revenueSharePct": 1.92,
+            "avgRecencyDays": 203,
+            "avgFrequency": 1,
+            "avgMonetaryCents": 5200,
+            "avgMonetaryUsd": 52,
+            "recommendedAction": "Test low-cost reactivation offer or sunset from high-frequency campaigns to protect deliverability."
+          },
+          {
+            "segment": "Lost",
+            "customerCount": 2,
+            "customerSharePct": 16.67,
+            "revenueCents": 8000,
+            "revenueUsd": 80,
+            "revenueSharePct": 2.95,
+            "avgRecencyDays": 298,
+            "avgFrequency": 1,
+            "avgMonetaryCents": 4000,
+            "avgMonetaryUsd": 40,
+            "recommendedAction": "Suppress from paid retargeting and move to quarterly low-touch reactivation or list sunset."
+          }
+        ],
+        "priorityWinBackCustomers": [
+          {
+            "customerId": "cust_03",
+            "segment": "Cannot Lose Them",
+            "rfmCode": "255",
+            "rScore": 2,
+            "fScore": 5,
+            "mScore": 5,
+            "recencyDays": 243,
+            "lastOrderDate": "2026-04-02",
+            "frequency": 4,
+            "monetaryCents": 82000,
+            "monetaryUsd": 820,
+            "recommendedAction": "Priority VIP win-back outreach: personal concierge check-in + exclusive credit or gift-with-purchase."
+          },
+          {
+            "customerId": "cust_07",
+            "segment": "At Risk",
+            "rfmCode": "244",
+            "rScore": 2,
+            "fScore": 4,
+            "mScore": 4,
+            "recencyDays": 169,
+            "lastOrderDate": "2026-06-15",
+            "frequency": 2,
+            "monetaryCents": 21500,
+            "monetaryUsd": 215,
+            "recommendedAction": "Launch multi-step win-back sequence (email + SMS) with targeted incentive before churn."
+          },
+          {
+            "customerId": "cust_10",
+            "segment": "About to Sleep",
+            "rfmCode": "323",
+            "rScore": 3,
+            "fScore": 2,
+            "mScore": 3,
+            "recencyDays": 118,
+            "lastOrderDate": "2026-08-05",
+            "frequency": 1,
+            "monetaryCents": 6400,
+            "monetaryUsd": 64,
+            "recommendedAction": "Send soft re-engagement flow featuring new arrivals and social proof."
+          }
+        ]
+      },
+      "sampleTextPreview": "Cohort RFM Analysis (as of 2026-12-01, 12 customers, 23 orders):\n- Total Revenue: $2,714.95 | Avg LTV: $226.25 | AOV: $118.04 | Repeat Rate: 50%\n- Top Segments by Revenue:\n  · Cannot Lose Them: 1 customers (8.33%), $820.00 (30.2% rev)\n  · Champions: 1 customers (8.33%), $634.50 (23.37% rev)\n  · Loyal: 2 customers (16.67%), $578.50 (21.31% rev)\n  · Potential Loyalist: 3 customers (25%), $270.95 (9.98% rev)\n  · At Risk: 1 customers (8.33%), $215.00 (7.92% rev)\n- Priority Win-Back Queue: 3 custo...",
+      "durationMs": 1.08,
+      "assertionsPassed": 12,
+      "assertionsTotal": 12
+    }
+  ],
+  "assertionsPassed": 84,
+  "assertionsTotal": 84,
+  "summaryMetrics": [
+    {
+      "label": "Verified tools",
+      "value": 6,
+      "tone": "positive"
+    },
+    {
+      "label": "Real stdio calls",
+      "value": "8/8 passed",
+      "tone": "positive"
+    },
+    {
+      "label": "Assertions",
+      "value": "84/84 passed",
+      "tone": "positive"
+    },
+    {
+      "label": "Mode",
+      "value": "Offline stdio · Read-only",
+      "tone": "neutral"
+    }
+  ]
+}

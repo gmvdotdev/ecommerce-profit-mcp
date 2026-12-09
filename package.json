@@ -1,0 +1,55 @@
+{
+  "name": "gmv-ecommerce-profit-mcp",
+  "version": "1.0.0",
+  "description": "Offline, zero-network MIT MCP server implementing 6 deterministic BigInt integer-cent e-commerce profit & growth tools: multi-platform unit economics, 2026 US Amazon FBA fees, break-even ROAS/CPA/MER & LTV:CAC payback, Meta/Google/TikTok ad campaign CSV audit, bundle & discount margin simulation, and Hazen quintile cohort RFM analysis.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "gmv-ecommerce-profit-mcp": "./bin/ecommerce-profit-mcp.mjs"
+  },
+  "main": "./src/server.mjs",
+  "files": [
+    "bin/",
+    "src/",
+    "glama.json",
+    "server.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node bin/ecommerce-profit-mcp.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check bin/ecommerce-profit-mcp.mjs src/*.mjs src/lib/*.mjs src/tools/*.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gmvdotdev/ecommerce-profit-mcp.git"
+  },
+  "homepage": "https://gmv.dev/tools/gmv-ecommerce-profit-mcp",
+  "bugs": {
+    "url": "https://github.com/gmvdotdev/ecommerce-profit-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "ecommerce",
+    "profit-calculator",
+    "unit-economics",
+    "amazon-fba",
+    "roas",
+    "cpa",
+    "rfm",
+    "shopify",
+    "tiktok-shop",
+    "offline-first",
+    "ai-agents"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.0"
+  }
+}
