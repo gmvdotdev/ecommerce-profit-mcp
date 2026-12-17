@@ -1,4 +1,6 @@
 # GMV E-Commerce Profit & Growth MCP Server (Offline)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-gmvdotdev-ecommerce-profit-mcp-5d58879b/badge.svg)](https://www.tensorblock.co/mcp/servers/github-gmvdotdev-ecommerce-profit-mcp-5d58879b)
+
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/gmvdotdev/ecommerce-profit-mcp/blob/main/LICENSE)
 [![Network: Zero / Offline](https://img.shields.io/badge/Network-100%25_Offline-10B981.svg)](#offline--security-guarantees)
